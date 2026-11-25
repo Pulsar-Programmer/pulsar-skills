@@ -13,8 +13,8 @@ Run `cat` on every created or edited `SKILL.md` and show its complete final cont
 
 After approval, install a copy in `~/.agents/skills/<name>` and symlink both `~/.codex/skills/<name>` and `~/.claude/skills/<name>` to it. Keep the installed copy identical to the repo version. Preserve unrelated existing files; stop on conflicting installs. Commit only the approved skill changes, then push the current branch to its remote and verify it is up to date.
 
-For a new skill's first review, show its full contents without a diff. For later reviews, compare against the latest version shown to the user, even if it was never installed. For an existing skill's first review without a saved review, compare against the installed version.
+Before the first edit in a thread, save the starting skill and supporting files as the thread baseline. For each review, compare the draft with both the last version shown in the thread, even if uninstalled, and the thread baseline. Use the baseline for both comparisons on the first review. For a new skill, use an empty baseline and show its full contents without diffs on the first review.
 
-Save an exact snapshot of every version presented, including supporting files, under `$(git rev-parse --git-path skill-reviews)/<name>/`. Compute the diff before replacing the snapshot. Remove the corresponding snapshot after verifying the installation.
+Store the baseline and latest snapshot separately under `$(git rev-parse --git-path skill-reviews)/<name>/` for the current thread. After computing both comparisons, save the exact reviewed skill and supporting files as the latest snapshot. After verifying installation, remove the latest snapshot and keep the baseline for later reviews in the same thread.
 
-End reviews with a separate `diff` block for each changed file. Identify the skill and file outside the block. Include only exact added and removed lines, prefixed with `+` or `-`. If nothing changed since the last review, say so without an empty block.
+End each review with “Since last turn” and “Since thread start.” In each section, label each changed file outside its own `diff` block and include only exact added and removed lines prefixed with `+` or `-`. Say when a comparison has no changes.

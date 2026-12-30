@@ -23,6 +23,8 @@ description: Run the user's T3 threads while they sleep. Reads a screenshot of t
 
 ## Limit cycle
 
+If the user replies "rebase", shift that provider's five-hour limit cycle to run just after the next session reset shown in the latest limits screenshot.
+
 A limit cycle sends "hi" to each agent every 300 minutes, so its next 5-hour window starts on time. Each agent has its own scheduled task, so one hitting its limit does not stop the others. On "start a limit cycle", do only this section.
 
 1. Check `list_scheduled_tasks`, including the "No project" project, for a cycle already running (titles like `5h ping` or `Limit cycle`). Never run two for the same agent.

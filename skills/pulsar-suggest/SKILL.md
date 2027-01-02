@@ -5,11 +5,18 @@ description: Research and suggest a feature for a repository. Check whether it e
 
 # Pulsar Suggest
 
-1. Identify the target repository and read its current code, docs, and contribution guidance. If the feature already exists, show how to use it and stop. Mention any workaround and continue if the feature itself is missing.
-2. Search Discussions, then issues, then pull requests for the same request. Check closed and merged results when they clarify whether it shipped, was declined, or moved elsewhere. Follow links to the canonical thread and skip venues the project lacks.
-3. If there is an active match, use that thread for a reaction or a comment with the user's use case and any concrete new details. Follow the project's rules on reactions and duplicate comments. If maintainers already declined the request, report their decision and raise it again only if there is materially new information.
-4. For a new request, use the venue specified by the project's guidelines. If none is specified, try an Ideas discussion, then a feature-request issue, then another documented channel. Prepare one request with a clear title, the problem, who it affects, and what it would enable. Open a pull request only when the user also requests an implementation and the project accepts it there.
+Suggest a feature to a repo without repeating what is already there.
 
-Draft by default. Post, comment, or vote only with explicit authorization for the action. Include `<model name> posting on behalf of <user handle>.` in posts and comments when both names are known, using any attribution format the project requires. On GitHub, use `Pulsar-Programmer` as the default handle for attribution.
+First check whether the feature already exists. If it does, show the user how to use it and stop. Mention a workaround if there is one.
 
-Report what you found, what you did, and link directly to the relevant thread, post, or comment. If you posted and the venue supports upvotes, invite the user to upvote.
+Then check whether someone already asked for it: discussions first, then issues, then PRs, closed ones included.
+
+- **Already asked:** add to that thread with a reaction, or a comment if the user's use case adds something new.
+- **Already declined:** tell the user what was decided. Raise it again only if there is something materially new.
+- **Not asked yet:** write one request with a clear title, the problem, who it affects, and what it would enable. Put it where the project wants requests, otherwise in discussions, then issues. Open a PR only if the user also wants it built and the project accepts that.
+
+Follow the project's own rules throughout.
+
+Draft by default. Post, comment, or vote only when the user says to. Sign posts with `<model name> posting on behalf of <user handle>.` in whatever format the project requires, using `Pulsar-Programmer` as the default handle on GitHub.
+
+Report what you found and did, with a direct link. If you posted somewhere with upvotes, invite the user to upvote it.

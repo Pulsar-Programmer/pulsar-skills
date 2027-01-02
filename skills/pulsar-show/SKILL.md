@@ -5,21 +5,21 @@ description: Show what just changed as one tiny visual page, before and after, o
 
 # Pulsar Show
 
-Show the user what the latest change did, so they can judge it in ten seconds. Subtract until only that is left. Do not edit source or fix anything; report a defect you notice in one line.
+Show the user what the latest change did, so they can judge it in ten seconds. Focus is subtraction: keep only what does that. Do not edit source or fix anything; report a defect you notice in one line.
 
 If the user says `play`, skip the page and follow `pulsar-select`. For a mobile app, leave it open on the changed screen in the simulator. Say one thing to try.
 
-## Capture
+## What to show
 
-Run the app on the changed code, with test data and no paid calls, and screenshot each change the user could notice. Crop to the changed area plus just enough around it to recognize the screen. Look at every image before using it.
+Show each change the user could notice, from the real app running the changed code, cropped to the change plus just enough around it to recognize the screen. Use test data and no paid calls. Look at every image before using it.
 
-- **Before:** include it only if you already have it or can capture it cheaply from the old code. New things have no before.
-- **Nothing visible:** use the real output from before and after as text instead. If there is no such output either, skip the page and say what changed in one sentence.
+- **Before:** include it only if it is cheap to get. New things have no before.
+- **Nothing visible:** show the real output from before and after as text. If there is none, skip the page and say what changed in one sentence.
 - Never draw, mock up, or reuse an outdated screen as evidence.
 
 ## Page
 
-Write `changes.json` outside the repository, then run `python3 <this skill's folder>/show.py changes.json out.html`. The script holds the whole design: do not write, read, or restyle its HTML.
+The bundled `show.py` holds the whole design, so never write or restyle the HTML yourself. Describe the changes in a `changes.json` outside the repository and run `python3 <this skill's folder>/show.py changes.json out.html`.
 
 ```json
 {
@@ -38,11 +38,11 @@ Write `changes.json` outside the repository, then run `python3 <this skill's fol
 
 - **changes:** most noticeable first, five at most. Only `text` and `after` are required.
 - **text:** one plain sentence of about 12 words saying what is different for the person using it.
-- **before, after:** PNG paths, or the output itself as text; changed lines are highlighted. Give a pair the same crop. Matching whole-screen images become a slider.
-- **mark:** `[x, y, width, height]` in the after image's pixels, ringing the change when it is not obvious.
-- **link:** only a verified page that opens in the user's own browser, pairing or sign-in included. Leave that server running.
+- **before, after:** PNG paths, or the output itself as text. Give a pair the same crop.
+- **mark:** `[x, y, width, height]` in the after image's pixels, to ring a change that isn't obvious.
+- **link:** only a page you know opens in the user's own browser. Leave that server running.
 - **unseen:** changed screens and platforms you did not look at.
 
-In T3 Code, check the page with `html_preview`, then show it with `html_render`. Elsewhere, link the file. Do not publish it unless asked.
+Show the page inline where you can, otherwise link the file. Do not publish it unless asked.
 
 Reply with at most one sentence, with no summary, file list, commits, or test results. The page is the answer.

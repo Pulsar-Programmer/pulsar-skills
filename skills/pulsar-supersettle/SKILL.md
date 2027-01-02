@@ -5,25 +5,15 @@ description: Clean up a T3 thread's linked worktree or `~/.t3/scratch/` workspac
 
 # Pulsar Supersettle
 
-Never merge into `main` (use `pulsar-fullsend-main` for that) and never discard unintegrated work or requested deliverables. Stop on any failed check or git error.
+Clean up after this thread and settle it, without losing any work. This is dangerous, so be certain what you are deleting belongs to this thread and is safe to delete. If you can't tell, or something fails, stop and say so.
 
-1. Identify the thread (`t3_worktree_status` or `t3_thread_read` + `t3_worktree_list`), workspace path, and branch (if any), and branch on workspace type:
+Never merge into `main`; that is what `pulsar-fullsend-main` is for. Never delete the project itself or its primary checkout.
 
-## Scratch workspace (`~/.t3/scratch/`)
+**If the thread has a worktree:**
 
-1. Verify the workspace is this thread's folder directly inside `~/.t3/scratch/` (if not, stop).
-2. Stop background processes started there and delete unnecessary space-heavy files (dependencies, caches, cloned repos, temp logs, downloaded media).
-3. Preserve final deliverables the user wants to keep; if none are needed, clear the folder's remaining contents.
-4. Settle the thread (`t3_thread_organize`, `action: "settle"`), and report what was removed and the disk space freed.
+- **Its changes are already in `main` on the remote:** delete the worktree and the local branch.
+- **They aren't, or some are uncommitted:** commit everything to the thread's own branch off `main`, making a new one if it doesn't have one. Push the branch and confirm the remote has all of it, then delete only the worktree. Keep the branch.
 
-## Linked git worktree
+**If the thread has a scratch folder in `~/.t3/scratch/`:** delete everything inside that thread's folder that takes up space and isn't necessary, and stop anything still running from it. Keep finished files the user asked for. Never touch other threads' scratch folders.
 
-1. Verify via `git worktree list --porcelain` that `<path>` is a linked worktree (if it is the primary checkout or cannot be verified, stop).
-2. Fetch `origin` and check `git -C <worktree> status --porcelain` and whether `<branch>` has commits not in `origin/main` (`git cherry origin/main <branch>` or `git merge-base --is-ancestor <branch> origin/main`).
-3. **If clean and already integrated into `origin/main` (no uncommitted changes and no unmerged commits):** from a surviving checkout, run `git worktree remove -- <path>` and `git branch -d <branch>` (`-D` only if `git cherry` or a merged PR proved all commits are in `origin/main`).
-4. **If unintegrated or dirty:**
-   - Ensure `<worktree>` is on a dedicated feature branch off `main` (reuse the existing non-`main`/`master` branch; only run `git checkout -b <branch>` if detached or on `main`/`master`).
-   - If dirty, stage and commit (`git -C <worktree> add -A && git -C <worktree> commit -m "<msg>"`).
-   - Always push `<branch>` to `origin` (`git -C <worktree> push -u origin <branch>`) and verify `origin/<branch>` matches `<branch>` (`git -C <worktree> rev-parse <branch> origin/<branch>`) before removing the worktree or settling.
-   - From a surviving checkout, run `git worktree remove -- <path>`, keeping `<branch>` intact locally and on `origin`.
-5. Settle the thread (`t3_thread_organize`, `action: "settle"`), and report the pushed remote branch (`origin/<branch>`) and cleanup result.
+Then settle the thread. Report the branch you pushed, what you removed, and the space freed.

@@ -5,9 +5,9 @@ description: Summarize recent commits grouped by day, folding merged PRs from ot
 
 # Pulsar Reflect
 
-Run `git log --branches --since="<range>" --date=short --pretty='%ad %an %h %s'` with the user's range (default: 1 month), ignoring internal refs like `refs/t3/*`. In a fork, add `--not --remotes=upstream` so synced upstream commits are excluded.
+Take a look at all the commits made in the past month, or whatever time range the user gives, across all branches. Sort them by day and summarize each one in one bullet.
 
-When a merge brings in someone else's PR or branch (not yours and not Claude's), fold its commits into one bullet summarizing the feature that landed. Keep your own commits and Claude's commits as individual bullets, give merges of your own or Claude's branches no bullet, and ignore routine branch/fork sync merges (like `Merge main into ...`) so they neither fold other work nor add a bullet. Read diffs only when a subject or PR summary is unclear.
+Commits by the user or Claude each get their own bullet. When someone else's PR was merged in, fold it into one bullet saying what feature landed. Leave out fork syncs, commits that only came from upstream, and other routine merges.
 
 Output only this, newest day first, with no other text:
 
@@ -18,4 +18,4 @@ Output only this, newest day first, with no other text:
 - `cbfeda8` — Finished Calc III Exam 2 course distillation.
 ```
 
-Use one `#####` header per day with results, and one bullet per commit or folded PR: short hash, em dash, one past-tense sentence of at most about 12 words. List days with no results only when asked.
+Keep each bullet to one past-tense sentence of about 12 words. Mention days with nothing only when asked.

@@ -5,14 +5,17 @@ description: Run a test server for every open PR, walk the user through what to 
 
 # Pulsar Review
 
-Never merge a PR without the user's OK for that PR.
+Spin up a test server for every open PR, then show the user through them one at a time: what to take a look at, then on to the next when they are done with that one.
 
-1. List the repo's open PRs. For each, read its description, diff, checks, mergeability, commits behind the base branch, and whether it builds on another PR.
-2. Give each PR its own linked worktree at its latest commit, leaving existing checkouts untouched. Install real dependencies there, since some dev servers reject a symlinked `node_modules`. Ask before running code from an outside contributor.
-3. Start every dev server on a predictable free port (such as `3000 + PR number`). Load each key page and confirm it works before sharing its link. Fix setup failures; report failures caused by the PR.
-4. Show one table in recommended review order: PR, checks, commits behind, server link, and pages to check. Put a base PR before any PR built on it.
-5. Present only the first PR: its link, the exact pages to open, what changed, what to look at (themes, mobile, and edge cases where relevant), and any caveats. Then wait. If the user asks for a different PR, show that one.
-6. On "OK merge" or similar, merge the PR just presented at the reviewed commit SHA: update the branch if needed, wait for checks, merge, and verify, but stop and report if there are conflicts, failing checks, or new commits the user has not reviewed. Hold a PR built on another until its base has merged. Then present the next PR.
-7. If the user skips a PR, move on. If they request changes, make them on that PR's branch, push, and show it again.
-8. On "update" or "sync", and before presenting each PR, fetch and refresh the PR list. Fast-forward local `main` only if its checkout is clean, move the review worktrees to the latest PR commits, add servers for new PRs, and restart any that stopped. Report what merged, what changed, and what remains.
-9. When no PRs remain or the user stops, stop the servers you started, remove the clean worktrees you created, and list each PR as merged, skipped, or open.
+Start with one table of all the open PRs in the order to review them: checks, how far behind they are, server link, and pages to look at. A PR that others build on comes first.
+
+Then present only the first PR: its link, the exact pages to open, what changed, what to look for, and any caveats. Wait for the user. If they ask to see a different PR, show that one.
+
+- **"OK merge" or similar:** merge the PR you just showed, then present the next one. Never merge a PR without the user's OK for that PR. Stop and tell them if it has conflicts, failing checks, or commits they haven't seen.
+- **Skip:** move on.
+- **Changes requested:** make them on that PR's branch, push, and show it again.
+- **"Update" or "sync":** bring local `main`, the PR list, and the servers up to date with what was merged and pushed, then say what changed.
+
+Every link works before you share it, and always shows the PR's latest commits. Fix servers that won't start, but report problems the PR itself causes. Leave the user's existing checkouts and uncommitted work alone. Ask before running code from an outside contributor.
+
+When the PRs are done or the user stops, clean up the servers and worktrees you made, and list each PR as merged, skipped, or open.

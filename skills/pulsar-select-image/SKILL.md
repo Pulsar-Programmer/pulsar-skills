@@ -5,12 +5,10 @@ description: Start a local server, provide direct links, and capture screenshots
 
 # Pulsar Select Image
 
-Use the selected changes or features from the conversation; ask only if unclear. Start the app's local server, or reuse a running one, and leave it running for review.
+Start a local server, link the user exactly to each selected change, and take an image of each one that is UI. Use the changes selected in the conversation, and ask only if that is unclear. Leave the server running for review.
 
-Verify and provide a clickable localhost URL directly to each selected change, including any route, query, or anchor needed. Briefly label each link. If a state cannot be linked directly, give the nearest URL and exact steps to reach it. Report blockers; do not invent working links.
+Each change gets a short label, a working localhost link straight to it, and its screenshot. If a state can't be linked directly, give the nearest link and the steps to reach it. Never invent a link.
 
-Capture a screenshot of each selected UI change or feature in its relevant visible state. Add a clearly visible red outline circle around the area the user should look at, without obscuring the change. Inspect each annotated image to ensure the circle highlights the correct area and the change is clearly shown, save it as a PNG, and include its labeled image and file link alongside the corresponding localhost URL. Skip screenshots for non-UI changes and report any UI states that could not be captured.
+Put a red circle on each screenshot around where the user should look, without covering the change. Look at every image to make sure the circle is in the right place and the change is clear. Skip images for changes that aren't UI, and say which ones you couldn't capture.
 
-Save screenshots outside the repository; do not stage, commit, or push generated images.
-
-Preserve source and uncommitted work. Do not implement fixes.
+Save the images as PNGs outside the repo and never commit them. Preserve source and uncommitted work. Do not implement fixes.

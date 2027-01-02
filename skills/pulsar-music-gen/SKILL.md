@@ -3,13 +3,21 @@ name: pulsar-music-gen
 description: Turn a link into an MP3 with verified Apple Music credits, square video artwork, embedded lyrics, and timed lyric files.
 ---
 
-Ask for the link if missing. Process one selected track from a playlist unless asked for all. Save each track as a filesystem-safe, unique `Artist - Title.mp3` with its sidecars in `~/Downloads/Music/<thread-id>/` unless the user specifies another destination. Create and reuse one folder per thread. If no thread ID is available, create a uniquely named folder on first use and reuse its path from the thread history.
+# Pulsar Music Gen
 
-1. Read and follow the installed `watch` skill, including authentication. Run its video workflow with `--max-frames 12 --out-dir <working-directory>` and transcription enabled. Prefer native timed captions, then local Whisper. Review all preview frames and reuse the downloaded video, transcript, and raw info JSON until verification.
-2. Resolve title, artist, and album from user corrections, explicit credits, or reliable evidence for the exact recording. Preserve official single and EP names. Ask for missing credits or an approved album fallback. Verify each artist against the Apple Music track and release, show the artist links, and confirm the exact displayed names before tagging. Ask for a link or approved fallback for ambiguous or unavailable matches. Include the source URL in a comment and add album artist, release date, track/disc numbers, genre, composer, and copyright only when supported.
-3. Use previews to select scenes. Check available video formats and use the highest-resolution source available, following watch authentication. Verify dimensions with `ffprobe`. Extract nearby lossless frames, inspect them, and crop the sharpest clean frame to a native square without scaling. Aim for 1000×1000 or larger. Encode once as high-quality RGB JPEG (quality 95, subsampling 0). Ask for artwork if no frame works. Report source and cover dimensions and any source-quality limitation.
-4. Encode the original audio with `ffmpeg` and `libmp3lame -q:a 0`, preserving channels and duration. Map only the source audio and JPEG, clear inherited metadata, and copy the JPEG as an ID3v2.3 front cover with `attached_pic`. Write verified tags using quoted arguments or a subprocess argument list. Change the audio only when requested.
-5. Use supplied or authorized lyrics, otherwise transcribe locally. Match the exact recording and original language. Check against the vocals, keep repeats, mark uncertain words, and align each line to its audible start. Review the beginning, middle, end, and uncertain passages. For instrumentals, report that lyrics do not apply. Ask how to proceed if reliable text or timings are unavailable.
-6. Save `<basename>.lyrics.txt`, `<basename>.transcript.json` with start/end seconds, text, provenance, and uncertainty, and UTF-8 `<basename>.lrc` with `[mm:ss.xx]` timestamps. Use Mutagen in an isolated environment if needed to embed USLT and SYLT in ID3v2.3 while preserving tags and artwork. Use UTF-16 and a three-letter language code or `und`, with SYLT timestamps in milliseconds (format 2) and lyric content type 1.
-7. After the final tag save, verify MP3 audio, duration, tags, and exactly one square attached JPEG with `ffprobe`. Check that the album matches the resolved or approved name and is neither blank nor `Unknown Album`. Decode audio for errors, extract and inspect the cover at native size, and compare its bytes with the approved JPEG. Read lyrics back and check sidecars and monotonic timestamps within duration. Resolve failures before deleting this run's temporary files.
-8. Link the MP3 and sidecars with the artist, title, lyric source, and timing confidence. Explain Music > Get Info > Lyrics and the Custom Lyrics paste fallback. Provide LRC for compatible players. Leave the user's Music library alone and make Apple Music playback claims only when verified there.
+Turn the link into an MP3 that looks and feels official in Apple Music: the right credits, a sharp square cover, and lyrics you can actually see. Ask for the link if it is missing. From a playlist, do only the selected track unless asked for all of them.
+
+Get the video with the `watch` skill.
+
+- **Audio:** the original recording at the best quality available, unchanged unless the user asks.
+- **Credits:** title, artist, album, and any other details you can support, for this exact recording. Name the artist the way Apple Music labels them, and show the link you matched. Resolve the real album name; it is never blank or `Unknown Album`. Ask when a credit is missing or the match is unclear. Put the source link in the comment.
+- **Cover:** the best-looking frame of the video, taken from the highest-quality source and cropped to a square without upscaling. Aim for at least 1000×1000. Ask for artwork if no frame works.
+- **Lyrics:** in the original language, matching the vocals, with each line timed to when it is sung. Embed both plain and timed lyrics in the MP3. Use lyrics the user supplies or is allowed to use, otherwise transcribe them. Mark words you are unsure of. Say so if the track is instrumental, and ask if you can't get reliable lyrics.
+
+Use ID3v2.3 tags so Apple Music can read them.
+
+Save `Artist - Title.mp3` in `~/Downloads/Music/<thread-id>/`, one folder per thread, unless the user picks another place. Beside it, save the lyrics as `.lyrics.txt`, `.lrc`, and `.transcript.json` with timings.
+
+Before you finish, check the saved file itself: it plays through, the credits and cover are right, and the lyrics line up. Then delete your temporary files.
+
+Link the MP3 and lyric files, and give the artist, title, cover size, where the lyrics came from, and how confident you are in the timing. Explain how to paste the lyrics into Apple Music if they don't show. Leave the user's music library alone, and don't claim it works in Apple Music unless you checked there.

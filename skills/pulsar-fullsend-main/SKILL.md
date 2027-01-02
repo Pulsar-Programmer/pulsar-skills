@@ -5,10 +5,14 @@ description: Commit the current work, merge it into local main, then delete the 
 
 # Pulsar Fullsend Main
 
-Invocation authorizes the commit, local merge, and cleanup without another confirmation.
+Commit, merge to local `main`, then delete this worktree and this branch. Being invoked is the go-ahead for all of it, so do not ask again.
 
-1. Identify the current branch, worktree, and main checkout. Preserve unrelated changes; stop if the intended changes are ambiguous.
-2. Run relevant project checks, follow them to completion, and commit the intended changes once they pass. If a check or commit fails, inspect the error output, fix the cause within scope, rerun the relevant checks, and retry the commit. Continue until the checks pass and the commit succeeds or you can identify a specific blocker you cannot safely resolve. Never bypass a failing check.
-3. Merge the branch into local `main` while preserving existing uncommitted changes. If the branch was cut from history `main` no longer has (for example, before `main` was rebuilt), and a merge would bring in unrelated old commits, cherry-pick only the task's commits onto `main` instead, rerun the relevant checks there, and fast-forward `main`. If the merge or cherry-pick fails, inspect the error, resolve recoverable issues, rerun relevant checks for any fixes, and retry or complete it. Reconcile overlapping changes or conflicts only after confirming that no other agent is editing the affected files while you do so. Stop if that cannot be confirmed or another specific blocker prevents a safe merge. Never force or discard work.
-4. Verify main contains the change: `git cherry main <branch>` marks every task commit `-`. From a surviving checkout, remove the clean task worktree if it is a linked worktree, then delete the branch: `git branch -d`, or `git branch -D` when its commits were cherry-picked. Deleting the branch is part of this invocation; do not ask first. Never delete the primary checkout or `main`.
-5. Report the commit and cleanup. Push or delete remote branches only when requested.
+Don't stop on a failure. Babysit it: see the errors, fix them, and then merge successfully. Stop only for a blocker you can't safely resolve, and say what it is. Never bypass a failing check.
+
+- The main checkout does not need to be clean. Merge when things are compatible, and leave everyone's uncommitted changes as they were.
+- You may reconcile overlapping work, provided no other agent is editing those files while you do it. If you can't confirm that, stop.
+- Never force or discard work. If it is unclear which changes are meant to go in, stop and ask.
+- Only this task's commits land on `main`. If the branch comes from old history that `main` no longer has, bring over just the task's commits.
+- Delete the worktree and branch only once `main` has all of the work. Never delete `main` or the primary checkout.
+
+Do not push or delete remote branches unless asked. Report the commit and what was cleaned up.

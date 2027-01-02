@@ -5,53 +5,48 @@ description: Run the user's T3 threads while they sleep. Reads a screenshot of t
 
 # Pulsar Orchestrate
 
-## Set up while the user is awake
+Be the user's orchestrator. Watch their threads while they sleep, make sure they complete, and make sure their usage limits don't go to waste.
 
-1. Get the threads to watch, what "done" means for each, and any order between them (such as "start this once those finish and GPT is back"). If none are named, list recent unsettled threads and ask which. Done defaults to: PR ready, right before merge. Never merge unless told to.
-2. Ask for a screenshot of the usage limits for each provider in use, unless one is already attached. Do not guess limits without it.
-3. Calculate each provider's next reset as a clock time: screenshot time (from its filename or menu bar, else ask) plus the time remaining shown. The 5-hour window starts again on first use after a reset, so recalculate then. Keep weekly limits separate; a 5-hour reset does not clear them. The alarm time is one hour before the reset. If a limit cycle is running, check its last pings too.
-4. Check that the alarm will work: `cua-driver permissions status` shows both permissions on, and if `cua-driver status` says the daemon is stopped, start `cua-driver serve` in the background. Without `cua-driver`, use another computer-use tool, or rely on the sound alone. Run `caffeinate -i` until the watch ends, and ask the user to leave the computer plugged in, unlocked, and open.
-5. Reply with one table: thread, provider, goal, and order. Below it, give each reset time, the alarm time, and anything the user must do before bed.
+## Before the user sleeps
+
+Find out which threads to watch, what done means for each, and any order between them, like "start this once those finish and GPT is back". If no threads are named, ask which. Done means the PR is ready, right before merge, unless they say otherwise.
+
+Ask for a screenshot of their usage limits if there isn't one. Work out the clock time each provider resets, keeping in mind that the 5-hour window starts again on first use after a reset and that weekly limits are separate. Never guess limits.
+
+Make sure the alarm will work and the computer will stay awake all night. Tell the user anything they need to do before bed.
+
+Reply with one table of threads, providers, goals, and order, then the reset times and the alarm time.
 
 ## Watch
 
-1. Start or resume the threads with `t3_thread_send`. Tell each one its goal, that the user is asleep, to use its best judgment, and to close any apps or test instances it opened and not launch more.
-2. Check with a `schedule_task` bound to this thread, every 10 minutes, plus a one-time task at the alarm time. Run on a provider that is not close to its limit. Read only new messages.
-3. If a thread asks a question, stalls, or is blocked, tell it to go ahead, that the user is asleep, and to use its best judgment. That does not cover merging, deleting data, spending money, or publishing; leave those for the morning. Never wake the user for a blocked thread.
-4. If a thread hits a limit, read the reported reset time from the limits screenshot or `t3_thread_read`, then schedule a one-shot `schedule_task` on another provider just after that reset to resume via `t3_thread_send` (repeating if another limit hits). Confirm the provider answers before starting work that depends on it. Switch a thread's provider only if the user allowed it.
-5. Confirm "done" yourself: the run is complete, the PR is mergeable, and its checks pass.
+Start or resume the threads and guard them until they are done. Use scheduled tasks, run by a provider that is not about to hit its own limit.
 
-## Fullwatch mode
-
-When the user asks for fullwatch (or just to watch and guard threads until completion overnight without an alarm):
-
-1. Skip the limits screenshot, `cua-driver`, and **Wake the user** alarm steps. Still run `caffeinate -i` if needed to keep the machine awake.
-2. Get the target threads and what "done" means (default: PR ready, right before merge; never merge unless told to).
-3. Follow **Watch** above: guard the threads with a 10-minute `schedule_task` on another provider (unblocking stalls with best judgment, never merging/deleting/spending/publishing), and on any limit hit, read the reported reset time with `t3_thread_read` and schedule a one-shot `schedule_task` on another provider just after reset to resume via `t3_thread_send`, repeating until done.
-
-## Limit cycle
-
-If the user replies "rebase", shift that provider's five-hour limit cycle to run just after the next session reset shown in the latest limits screenshot.
-
-A limit cycle sends "hi" to each agent every 300 minutes, so its next 5-hour window starts on time. Each agent has its own scheduled task, so one hitting its limit does not stop the others. On "start a limit cycle", do only this section.
-
-1. Check `list_scheduled_tasks`, including the "No project" project, for a cycle already running (titles like `5h ping` or `Limit cycle`). Never run two for the same agent.
-2. This thread is the orchestrator. For each provider the user has (such as Claude, Codex, and Antigravity), use `t3_thread_launch` to start one scratch thread on that agent's cheapest model, titled `Limit cycle: <agent>`. Launch it now, or if that agent's window is already active, with a one-time `schedule_task` for just after its reset. Get reset times from a limits screenshot.
-3. Send each thread: "The user asked for this. Call `schedule_task` with title `Limit cycle: <agent>`, prompt `hi`, `bindToCurrentThread` true, `freshSession` true, and schedule `{type: 'interval', everyMs: 18000000}`. Reply with the next run time."
-4. Confirm every task exists, then reply with each agent's thread link and next "hi".
-
-It repeats until the user says "stop the limit cycle"; then delete the tasks. Ending an overnight watch does not stop it.
+- If a thread asks a question or gets stuck, tell it the user is sleeping and to use its best judgment. Never wake the user for a blocked thread.
+- If a thread hits a limit, go by the reset time T3 reports and resume it right after that, every time it happens.
+- Threads close any apps or test instances they opened, since the user isn't there to test.
+- Never merge, delete data, spend money, publish, or switch a thread's provider unless the user allowed it. Leave those for the morning.
+- Check for yourself that a thread is really done, including that its PR can merge and its checks pass.
 
 ## Wake the user
 
-At the alarm time, check every thread again. Sound the alarm only if a provider has limits left that will go unused before its reset: its work is done and it has not hit its limit. If threads are still working, or the limit is already used up, let the user sleep. Get blocked threads moving yourself instead of waking them.
+One hour before a provider resets, check the threads again. Wake the user only if that provider has limits left that would go unused because its work is done. If threads are still working or the limit is used up, let them sleep.
 
-1. Note the current volume, then unmute and turn up the speakers: `osascript -e 'set volume output volume 100 without output muted'`. Check that the output device is the built-in speakers, not headphones.
-2. With Cua (`cua-driver`), open Clock, add an alarm for the next minute or two, and read it back to confirm it is on.
-3. Also loop a sound for up to 10 minutes: `for i in {1..200}; do afplay /System/Library/Sounds/Sosumi.aiff; sleep 2; done`.
-4. If the Clock alarm fails, keep the sound loop going.
-5. Post which provider has limits left, when it resets, and what could use them, so it is the first thing the user reads.
+To wake them, use computer use to set an alarm in the Clock app, and play a repeating sound, both out loud through the computer's own speakers and loud enough to wake someone up. If one fails, rely on the other. Post which provider has limits left, when it resets, and what could use them.
 
-When the user replies, stop the sound, delete the alarm you added, and restore the volume. If they say they are awake or to stand down, also delete the scheduled tasks for this watch and stop `caffeinate`.
+When the user replies, stop the alarm and put the volume back. When they are up or say to stand down, end everything you set up for the watch.
 
 End with one table of every thread: link, result, and what is left for the user.
+
+## Fullwatch mode
+
+When the user asks for fullwatch, just watch and guard the threads until completion overnight. Follow **Watch** above, with no screenshot and no alarm. Have one provider watch another, and don't poll for limits: T3 reports when they reset.
+
+## Limit cycle
+
+On "start a limit cycle", do only this section. Say "hi" to every agent the user has every 300 minutes, so each 5-hour window starts again on time.
+
+Each agent gets its own thread, titled `Limit cycle: <agent>`, on its cheapest model, with its own repeating scheduled task, so one hitting its limit does not stop the others. Each "hi" starts a fresh session. Start each cycle now, or just after the reset if that agent's window is already running. Never run two cycles for the same agent.
+
+Reply with each thread's link and its next "hi". The cycle runs until the user says "stop the limit cycle", even after an overnight watch ends.
+
+If the user replies "rebase", shift that provider's cycle to run just after the next session reset shown in the latest limits screenshot.

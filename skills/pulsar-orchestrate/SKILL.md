@@ -1,6 +1,6 @@
 ---
 name: pulsar-orchestrate
-description: Run the user's T3 threads while they sleep. Reads a screenshot of their usage limits, works out reset times, restarts and watches the threads with scheduled tasks, and sounds an alarm an hour before a reset if unused limits are about to go to waste. Also runs a limit cycle that says "hi" to each provider every 5 hours so its usage window restarts on time. Use when asked to orchestrate, babysit, or watch threads overnight, or to "start a limit cycle".
+description: Run the user's T3 threads while they sleep. Reads a screenshot of their usage limits, works out reset times, restarts and watches the threads with scheduled tasks, and sounds an alarm an hour before a reset if unused limits are about to go to waste. Also supports a lightweight fullwatch mode that watches and guards threads until completion across limit resets without screenshots or alarms, and a limit cycle that says "hi" to each provider every 5 hours so its usage window restarts on time. Use when asked to orchestrate, fullwatch, babysit, or watch threads overnight, or to "start a limit cycle".
 ---
 
 # Pulsar Orchestrate
@@ -18,8 +18,16 @@ description: Run the user's T3 threads while they sleep. Reads a screenshot of t
 1. Start or resume the threads with `t3_thread_send`. Tell each one its goal, that the user is asleep, to use its best judgment, and to close any apps or test instances it opened and not launch more.
 2. Check with a `schedule_task` bound to this thread, every 10 minutes, plus a one-time task at the alarm time. Run on a provider that is not close to its limit. Read only new messages.
 3. If a thread asks a question, stalls, or is blocked, tell it to go ahead, that the user is asleep, and to use its best judgment. That does not cover merging, deleting data, spending money, or publishing; leave those for the morning. Never wake the user for a blocked thread.
-4. If a thread hits a limit, resume it just after that provider's reset. Confirm the provider answers before starting work that depends on it. Switch a thread's provider only if the user allowed it.
+4. If a thread hits a limit, read the reported reset time from the limits screenshot or `t3_thread_read`, then schedule a one-shot `schedule_task` on another provider just after that reset to resume via `t3_thread_send` (repeating if another limit hits). Confirm the provider answers before starting work that depends on it. Switch a thread's provider only if the user allowed it.
 5. Confirm "done" yourself: the run is complete, the PR is mergeable, and its checks pass.
+
+## Fullwatch mode
+
+When the user asks for fullwatch (or just to watch and guard threads until completion overnight without an alarm):
+
+1. Skip the limits screenshot, `cua-driver`, and **Wake the user** alarm steps. Still run `caffeinate -i` if needed to keep the machine awake.
+2. Get the target threads and what "done" means (default: PR ready, right before merge; never merge unless told to).
+3. Follow **Watch** above: guard the threads with a 10-minute `schedule_task` on another provider (unblocking stalls with best judgment, never merging/deleting/spending/publishing), and on any limit hit, read the reported reset time with `t3_thread_read` and schedule a one-shot `schedule_task` on another provider just after reset to resume via `t3_thread_send`, repeating until done.
 
 ## Limit cycle
 

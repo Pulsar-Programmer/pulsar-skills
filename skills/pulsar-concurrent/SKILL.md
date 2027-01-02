@@ -5,9 +5,8 @@ description: Choose a working strategy that avoids blocking other agents or thre
 
 # Pulsar Concurrent
 
-Before making changes, inspect the repo state (branch, worktree, uncommitted edits, and active locks or shared outputs) and pick the least disruptive way to work so other agents stay unblocked.
+Find a way to work that unblocks other agents. The user wants the work done without having to think about it blocking other threads.
 
-- On a shared checkout or default branch (`main`/`master`), create and work in a new git worktree or branch instead of editing in place.
-- When isolation would break or complicate the task (for example, an upstream resync or operations that must update the primary branch or checkout), stay on the required branch or checkout, keep edits minimal and scoped, and avoid touching unrelated files.
-- Preserve existing uncommitted changes. Never stash, reset, switch branches over dirty work, or force-push in a shared checkout.
-- If a conflict, lock, or unavoidable overlap blocks safe concurrent work, stop and explain what is blocked and the safest next step.
+If you are on `main` or a checkout others share, work in a new worktree or branch. Sometimes that doesn't make sense, like an upstream resync that has to happen on the main branch. Then decide for yourself what disrupts others least, and keep your changes to what the task needs.
+
+Never disturb another agent's uncommitted work, and never force-push a shared branch. If you can't avoid blocking someone, stop and tell the user what is blocked and the safest next step.
